@@ -147,40 +147,102 @@ pre-commit uninstall
 Tests uses [Google test suite](https://github.com/google/googletest) for automatizing tests
 To run the test suite: `ctest --test-dir build/tests/cpp/`
 
-Example: running only cost model integration test: `./tests/cpp/test_cost_model`
+Example: running only cost model integration test: `./build/bin/test_cost_model` (or `./build/bin/Release/test_cost_model.exe` for a Visual Studio Release build).
 
 All C++ tests in a test executable use the same global `utest_log` logger. It is created once per test process and is configured before the test suite starts. Tests should use `utest_log` for test logging rather than creating another global test logger.
 
-For example, these tests write through the same logger instance:
+#### Test logger
+
+All C++ tests in a test executable share one `VPUNN_unit_tests::utest_log::GlobalUTestLogger` instance per process. It writes message text to standard output; it does not add a timestamp, logger name, severity prefix, or newline. The caller controls line breaks. Use this logger for test diagnostics rather than creating another process-wide test logger.
+
+Include `logger/logger.h` for the severity helpers, `Stream`, `Level`, and the native fmt/spdlog formatting overloads. The names below are shown fully qualified where that helps distinguish namespaces; inside `namespace VPUNN_unit_tests`, `utest_log` can be used directly.
+
+#### Logging styles
+
+The stream-style helpers accept the usual `std::ostream` values and manipulators. A temporary `Stream` buffers one message and submits it when the full expression ends, normally at the semicolon:
 
 ```cpp
-TEST(LoggerExample, FirstTest) {
-  utest_log::info() << "Message from the first test";
-}
+VPUNN_unit_tests::utest_log::info() << "value=" << 42 << '\n';
+VPUNN_unit_tests::utest_log::debug() << std::hex << 255 << '\n';
+```
 
-TEST(LoggerExample, SecondTest) {
-  utest_log::LogLevelScope log_level(utest_log::Level::debug);
-  utest_log::debug() << "Debug message enabled only in this scope";
+The available helpers are `trace()`, `debug()`, `info()`, `warn()`, `err()`, and `critical()`. The severity filter is applied when the buffered message is submitted. Stream helpers do not add a newline or flush at each insertion; include a newline when a line break is wanted.
+
+For formatted messages, the same helper names have an overload taking a compile-time checked fmt/spdlog format string and arguments:
+
+```cpp
+VPUNN_unit_tests::utest_log::info("value={}, name={}", 42, "example");
+VPUNN_unit_tests::utest_log::warn("layer {} exceeded {} cycles", layer_id, limit);
+```
+
+Use `{}` fields and fmt format specifications. This overload sends the formatted message directly to the shared logger. For a multi-line message, include `\n` in the format string or argument.
+
+For `std::cout`-style expressions, include `logger/tout.h`. `tout` is declared in `VPUNN_unit_tests::utest_log` and uses `TOut::get_default_level()`, which is always `debug`:
+`tests/cpp/common/performance.cpp` uses `tout` unqualified after `using namespace utest_log;`.
+
+```cpp
+VPUNN_unit_tests::utest_log::tout << "value=" << 42 << '\n';
+```
+
+To select a severity for the whole statement, put a `Level` value first:
+
+```cpp
+VPUNN_unit_tests::utest_log::tout << VPUNN_unit_tests::utest_log::Level::info << "details\n";
+```
+
+Include `logger/log_level_scope.h` to temporarily change the shared level inside a test. The guard restores the prior level when it leaves scope, including when scopes are nested:
+
+```cpp
+TEST(LoggerExample, DebugDetails) {
+  VPUNN_unit_tests::utest_log::LogLevelScope level{
+      VPUNN_unit_tests::utest_log::Level::debug};
+  VPUNN_unit_tests::utest_log::debug() << "debug details\n";
 }
 ```
 
-The logger stream object is `utest_log::Stream`; it is intended for temporary use only. It buffers output until destruction, so a static or long-lived stream could outlive the shared logger and emit after shutdown. Use the normal temporary helpers such as `utest_log::info()` and `utest_log::debug()` instead. `Stream` is neither copyable nor movable, since a moved-from stream would still emit its (now stale) buffered content when destroyed.
+`Level::level_enum` is an alias for `spdlog::level::level_enum`. `Level` provides `trace`, `debug`, `info`, `warn`, `err`, `critical`, and `off` constants, plus `Level::from_str()` for parsing a level name.
 
-By default, the test logger uses the `info` level. To change the global logger level, use the `--logger_level` command-line option when running the test executable:
+#### Formatting user types
+
+Built-in fmt-supported types can be passed directly to the formatted helpers. `logger/logger.h` includes `logger/logger_generic_formatter.h`, which adapts stream-insertable types in the `VPUNN` and `VPUNN_unit_tests` namespaces so their `operator<<` representation can be used with `{}` and string format specifications:
+
+```cpp
+namespace VPUNN_unit_tests {
+enum class MyEnum { A, B };
+std::ostream& operator<<(std::ostream& os, MyEnum value) {
+  return os << (value == MyEnum::A ? "A" : "B");
+}
+}
+
+VPUNN_unit_tests::utest_log::info("value={}", VPUNN_unit_tests::MyEnum::A);
+VPUNN_unit_tests::utest_log::info("[{:>4}]", VPUNN_unit_tests::MyEnum::B); // [   B]
+```
+
+The adapter must be discoverable by argument-dependent lookup in the type's associated namespace. For a type in another namespace, make the appropriate `format_as` visible there or provide an explicit `fmt::formatter<T>` specialization. A stream insertion operator declared only in an unrelated namespace is not enough.
+
+`VPUNN::EnumMap` and `VPUNN::EnumInverseMap` are aliases of `std::map`, so they need explicit `fmt::formatter` specializations instead of the ADL-based stream adapter. In this test logger, those specializations are defined in `logger/logger_vpunn_map_formatter.h` and must be included explicitly; `logger/logger.h` does not include that header. VPUNN enums such as `VPUNN::DataType` and `VPUNN::VPUDevice` do not currently have stream insertion operators and are not directly formattable; convert them at the call site (for example, through `VPUNN::mapToText<E>()`) or add a formatter. An explicit `fmt::formatter<T>` takes precedence over the stream adapter.
+
+#### Levels and configuration
+
+The default threshold is `info`. Messages at the configured threshold or a more severe level are emitted; less severe messages are suppressed. `off` suppresses all messages. Valid names are `trace`, `debug`, `info`, `warn`, `err`, `critical`, and `off`; an invalid name is treated as `off`.
+
+Set the process-wide level with `--logger_level` when invoking the test executable:
 
 ```shell
-./tests/cpp/test_cost_model --logger_level debug
+./build/bin/test_cost_model --logger_level debug
 ```
 
-When running tests through `ctest`, set the `LOGGER_LEVEL` environment variable instead:
+CTest does not forward this custom option to the executable, so use `LOGGER_LEVEL` when running through CTest:
 
 ```shell
 LOGGER_LEVEL=debug ctest --test-dir build/tests/cpp/
 ```
 
-Valid levels are `trace`, `debug`, `info`, `warn`, `err`, `critical`, and `off`. The command-line option takes precedence over `LOGGER_LEVEL`; if neither is specified, `info` is used. Invalid values are treated as `off`.
+The command-line option takes precedence over the environment variable. If neither is supplied, the level remains `info`. The level is configured before GoogleTest runs. `LogLevelScope` is intended for the current GoogleTest execution model, where test bodies run sequentially in one process. Do not use overlapping scopes or change the shared level concurrently from multiple test bodies. Worker threads may log while a scope is active, but they all observe that same process-wide threshold. Separate CTest processes each have their own logger and level.
 
-To change the logger level for a specific test, use a `utest_log::LogLevelScope` guard with a `utest_log::Level::level_enum` value (equivalently, a `spdlog::level::level_enum` value). This temporarily changes the shared logger level for the scope and restores the previous level when the guard is destroyed. The guard is intended for the current GoogleTest execution model, where test bodies run sequentially within a test process. It must not be used by overlapping test bodies or by concurrent scopes that change the logger level in the same process. Tests may still use worker threads that only log while the guard is active; the level is shared by those threads. Running CTest with parallelism uses separate processes, each with its own logger.
+#### Stream lifetime
+
+`utest_log::Stream` is an implementation type normally obtained from the helpers or `tout`. It is non-copyable and supports move construction (but not move assignment) so temporary streams can be returned safely. Keep it temporary: it emits its buffered content in its destructor, so a static or long-lived stream can submit after the shared logger's lifetime. Prefer `info()`, `debug()`, and the other temporary helpers.
 
 ### E2E Python test
 

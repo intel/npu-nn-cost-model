@@ -1,11 +1,12 @@
-// Copyright © 2024 Intel Corporation
+// Copyright © 2024-2026 Intel Corporation
 // SPDX-License-Identifier: Apache 2.0
-// LEGAL NOTICE: Your use of this software and any required dependent software (the “Software Package”)
+// LEGAL NOTICE: Your use of this software and any required dependent software (the "Software Package")
 // is subject to the terms and conditions of the software license agreements for the Software Package,
 // which may also include notices, disclaimers, or license terms for third party or open source software
 // included in or with the Software Package, and your use indicates your acceptance of all such terms.
-// Please refer to the “third-party-programs.txt” or other similarly-named text file included with the
+// Please refer to the "third-party-programs.txt" or other similarly-named text file included with the
 // Software Package for additional details.
+
 #include "vpu_cost_model.h"
 
 #include <gtest/gtest.h>
@@ -108,7 +109,9 @@ protected:
     /// @param out_h: output tensor height
     /// @param top_padd: top padding for workload
     /// @param btm_padd: bottom padding for workload
-    /// @param Tint: input tensor Dtype
+    /// @param l_padd: left padding for workload
+    /// @param r_padd: right padding for workload
+    /// @param Tin: input tensor Dtype
     /// @param Tout: output tensor Dtype
     /// @param kw: kernel width
     /// @param kh: kernel height
@@ -144,10 +147,11 @@ protected:
     /// @param in_h: the input tensor height
     /// @param out_w: the output tensor width
     /// @param out_h: output tensor height
-    /// @param Tint: input tensor Dtype
+    /// @param Tin: input tensor Dtype
     /// @param Tout: output tensor Dtype
     /// @param kw: kernel width
     /// @param kh: kernel height
+    /// @param padd: padding for workload
     /// @param stride: wl stride
     /// @return a new DPUWorkload
     static DPUWorkload mk_SOK(unsigned int in_w, unsigned int in_h, unsigned int out_w, unsigned int out_h,
@@ -1204,7 +1208,7 @@ protected:
     /// @param out_h: output tensor height
     /// @param top_padd: top padding for workload
     /// @param btm_padd: bottom padding for workload
-    /// @param Tint: input tensor Dtype
+    /// @param Tin: input tensor Dtype
     /// @param Tout: output tensor Dtype
     /// @param kw: kernel width
     /// @param kh: kernel height
@@ -2601,7 +2605,7 @@ protected:
     /// @param wl: The DPU Workload, we set its sparsities
     /// @param input_sparsity_enable: activate/deactivate input sparsity, it's value could be true (that means input
     /// sparsity is activate) or false (that means input sparsity is deactivate)
-    /// @param act_sparsity: value for input sparsity; should be [0, 1]
+    /// @param act_spars: value for input sparsity; should be [0, 1]
     /// @param weight_sparsity_enable: activate/deactivate weight sparsity , it's value could be true (that means
     /// weight sparsity is activate) or false (that means weight sparsity is deactivate)
     /// @param weight_sparsity: value for weight sparsity; should be [0, 1]

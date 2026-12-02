@@ -26,7 +26,7 @@ using namespace VPUNN;
  *
  * Provides:
  *  - `perf`        — a default-constructed HWPerformanceModel under test.
- *  - `all_devices()` — full device list, with NPU6/NPU_RESERVED_1 behind embargo guards.
+ *  - `all_devices()` — full device list, with NPU6/NPU_RESERVED behind embargo guards.
  *  - `make_wl()`   — factory for minimal CONVOLUTION workloads with configurable
  *                    device, input dtype, output dtype and optional weight dtype.
  */
@@ -984,7 +984,7 @@ TEST_F(TestHWPerformanceModel_DtypeMacFactor, FactorFpRatio_TracksDeviceFpRatio)
  *
 
  *
- * Each TEST_F iterates over the full device list (with NPU6/NPU_RESERVED_1 embargo guards)
+ * Each TEST_F iterates over the full device list (with NPU6/NPU_RESERVED embargo guards)
  * and verifies:
  *   1. The result is consistent across all devices for the same dtype combination.
  *   2. The result matches the expected classification documented in the test cases.

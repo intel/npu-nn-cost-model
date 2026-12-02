@@ -1,10 +1,10 @@
-// Copyright © 2024 Intel Corporation
+// Copyright © 2024-2026 Intel Corporation
 // SPDX-License-Identifier: Apache 2.0
-// LEGAL NOTICE: Your use of this software and any required dependent software (the “Software Package”)
+// LEGAL NOTICE: Your use of this software and any required dependent software (the "Software Package")
 // is subject to the terms and conditions of the software license agreements for the Software Package,
 // which may also include notices, disclaimers, or license terms for third party or open source software
 // included in or with the Software Package, and your use indicates your acceptance of all such terms.
-// Please refer to the “third-party-programs.txt” or other similarly-named text file included with the
+// Please refer to the "third-party-programs.txt" or other similarly-named text file included with the
 // Software Package for additional details.
 
 #ifndef VPUNN_POWER_H
@@ -83,7 +83,7 @@ private:
      * Linear interpolation between entries based on log2(input channels) effectively
      * implements logarithmic interpolation.
      *
-     * @precondition table must have at least 1 entry and to be ordered low to high
+     * @pre table must have at least 1 entry and to be ordered low to high
      */
     static float getValueInterpolation(const unsigned int input_ch, const std::map<unsigned int, float>& table);
 
@@ -138,6 +138,7 @@ public:
      * operation, type, etc
      *
      * @param wl the workload for which to compute the factor.
+     * @param performanceInfo the performance model, used to determine the native computation type for the workload
      * @return  the adjustment factor
      */
     static float getOperationAndPowerVirusAdjustementFactor(const DPUWorkload& wl,

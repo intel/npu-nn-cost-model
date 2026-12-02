@@ -1,10 +1,10 @@
-// Copyright © 2024 Intel Corporation
+// Copyright © 2024-2026 Intel Corporation
 // SPDX-License-Identifier: Apache 2.0
-// LEGAL NOTICE: Your use of this software and any required dependent software (the “Software Package”)
+// LEGAL NOTICE: Your use of this software and any required dependent software (the "Software Package")
 // is subject to the terms and conditions of the software license agreements for the Software Package,
 // which may also include notices, disclaimers, or license terms for third party or open source software
 // included in or with the Software Package, and your use indicates your acceptance of all such terms.
-// Please refer to the “third-party-programs.txt” or other similarly-named text file included with the
+// Please refer to the "third-party-programs.txt" or other similarly-named text file included with the
 // Software Package for additional details.
 
 #ifndef VPU_COST_MODEL_H
@@ -153,6 +153,8 @@ public:
      * @param filename the name of the .vpunn model
      * @param dpu_cache_filename the name of the cache file
      * @param shave_cache_filename the name of the shave cache file
+     * @param tryToLoadPairedCache if true and the main model file is empty, try to load the paired cache file whose
+     * name is derived from the NN file
      *
      */
     explicit VPUCostModel(VPUDevice device, const std::string& filename, const std::string& dpu_cache_filename,
@@ -521,7 +523,7 @@ public:
     /// workload.
     /// For example , estimated  cycle-times, errors, energy, activity factor, all can be obtained in one call.
     /// This method has the potential to be more efficient that the collection of individual ones.
-    /// @param wl the workload to infer on
+    /// @param workload the workload to infer on
     /// @returns a Structure with all info that L1 APi can provide about this Workload
     DPUInfoPack DPUInfo(const DPUWorkload& workload) const;
 

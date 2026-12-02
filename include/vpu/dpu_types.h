@@ -1,10 +1,10 @@
-// Copyright © 2024 Intel Corporation
+// Copyright © 2024-2026 Intel Corporation
 // SPDX-License-Identifier: Apache 2.0
-// LEGAL NOTICE: Your use of this software and any required dependent software (the “Software Package”)
+// LEGAL NOTICE: Your use of this software and any required dependent software (the "Software Package")
 // is subject to the terms and conditions of the software license agreements for the Software Package,
 // which may also include notices, disclaimers, or license terms for third party or open source software
 // included in or with the Software Package, and your use indicates your acceptance of all such terms.
-// Please refer to the “third-party-programs.txt” or other similarly-named text file included with the
+// Please refer to the "third-party-programs.txt" or other similarly-named text file included with the
 // Software Package for additional details.
 
 #ifndef VPUNN_DPU_TYPES_H
@@ -103,11 +103,11 @@ inline typename std::enable_if<has_mapToText<E>::value, const EnumInverseMap&>::
  * @brief VPU IP generations
  *
  */
-enum class VPUDevice { VPU_2_0, VPU_2_1, VPU_2_7, VPU_4_0, NPU_5_0, NPU_5_0_W, NPU_6_0, NPU_RESERVED_1, __size };
+enum class VPUDevice { VPU_2_0, VPU_2_1, VPU_2_7, VPU_4_0, NPU_5_0, NPU_5_0_W, NPU_6_0, NPU_RESERVED, __size };
 static const EnumMap VPUDevice_ToText{link(VPUDevice::VPU_2_0, "VPU_2_0"), link(VPUDevice::VPU_2_1, "VPU_2_1"),
                                       link(VPUDevice::VPU_2_7, "VPU_2_7"), link(VPUDevice::VPU_4_0, "VPU_4_0"),
                                       link(VPUDevice::NPU_5_0, "NPU_5_0"), link(VPUDevice::NPU_5_0_W, "NPU_5_0_W"),
-                                      link(VPUDevice::NPU_6_0, "NPU_6_0"), link(VPUDevice::NPU_RESERVED_1, "NPU_RESERVED_1")};
+                                      link(VPUDevice::NPU_6_0, "NPU_6_0"), link(VPUDevice::NPU_RESERVED, "NPU_RESERVED")};
 template <>
 inline const EnumMap& mapToText<VPUDevice>() {
     return VPUDevice_ToText;
@@ -252,8 +252,8 @@ enum class ExecutionMode {
     CUBOID_16x16,  // from 27, 40 :  NTHW/NTK = 16/4,   50 : NTHW/NTK = 16/2
     CUBOID_8x16,   // from 27, 40 :  NTHW/NTK = 8/8     50 : NTHW/NTK = 8/4
     CUBOID_4x16,   // from 27, 40 :  NTHW/NTK = 4/16    50 : NTHW/NTK = 4/8
-    dCIM_32x128,   // from 60 :      NTHW/NTK =
-    dCIM_64x128,   // from 70 :      NTHW/NTK =
+    dCIM_32x128,   // from XX     :  IC=128 OC=32
+    dCIM_64x128,   // from XX+1   :  IC=32  OC=32 . Note that the name is misleading.
     __size
 };
 static const EnumMap ExecutionMode_ToText{

@@ -25,7 +25,7 @@ using namespace VPUNN;
 
 /// @brief Test fixture for NPU6x layer cost model investigation tests.
 ///
-/// Loads the NPU_6_0 NN model so cost queries
+/// Loads the NPU_6_0 NN model (guarded by INTEL_EMBARGO_NPU6) so cost queries
 /// exercise the neural-network path, matching what the compiler does at runtime.
 class VPULayerCM_InvestigationTestNPU6x : public VPULayerCostModelTest {
 protected:

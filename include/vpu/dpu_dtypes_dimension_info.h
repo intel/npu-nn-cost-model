@@ -1,10 +1,10 @@
 // Copyright © 2026 Intel Corporation
 // SPDX-License-Identifier: Apache 2.0
-// LEGAL NOTICE: Your use of this software and any required dependent software (the “Software Package”)
+// LEGAL NOTICE: Your use of this software and any required dependent software (the "Software Package")
 // is subject to the terms and conditions of the software license agreements for the Software Package,
 // which may also include notices, disclaimers, or license terms for third party or open source software
 // included in or with the Software Package, and your use indicates your acceptance of all such terms.
-// Please refer to the “third-party-programs.txt” or other similarly-named text file included with the
+// Please refer to the "third-party-programs.txt" or other similarly-named text file included with the
 // Software Package for additional details.
 
 #ifndef VPUNN_DPU_DTYPES_DIMENSION_INFO_H
@@ -108,7 +108,7 @@ public:
      * @example:
      * if datatype is INT4 =>2 elements per one byte
      * if datatype is INT6 =>1 elements per one byte
-     * @precondition: one byte is 8 bits
+     * @pre one byte is 8 bits
      *
      * @param datatype to be analyzed
      * @return the number of elements of datatype that can be stored in a byte

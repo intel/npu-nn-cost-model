@@ -54,7 +54,8 @@ For speed-up factors there is a generation flow that needs to be taken into cons
 
 Currently there are two factor files:
 - `shave_factors_npu5.csv` generates `PopulatedFactorsLUT_NPU5` used by `ShaveInstanceHolder_NPU50_WithFactors`
-- `shave_heuristic_factors.csv` generates `PopulatedFactorsLUT_Heuristic` used by `ShaveInstanceHolder_HeuristicNPU50_WithFactors`
+- `shave_heuristic_factors_npu5.csv` generates `PopulatedFactorsLUT_Heuristic` used by `ShaveInstanceHolder_HeuristicNPU50_WithFactors`
+- `shave_heuristic_factors_npu6.csv` generates `PopulatedFactorsLUT_HeuristicNPU6` used by `ShaveInstanceHolder_HeuristicNPU60_WithFactors`
 
 # Shave current operators
 

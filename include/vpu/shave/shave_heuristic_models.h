@@ -1,4 +1,4 @@
-// Copyright © 2025 Intel Corporation
+// Copyright © 2025-2026 Intel Corporation
 // SPDX-License-Identifier: Apache 2.0
 // LEGAL NOTICE: Your use of this software and any required dependent software (the "Software Package")
 // is subject to the terms and conditions of the software license agreements for the Software Package,
@@ -121,9 +121,8 @@ protected:
     /**
      * @brief Calculate cycles using simple heuristic (1 elem/cycle with derates)
      *
-     * @param total_size_in_bits Total size in bits
+     * @param total_number_of_elements Total number of elements to process
      * @param num_channels Number of channels for scalar cost
-     * @param dtype_bits Bits per element (default: 16 for fp16)
      * @return Cycles using simple heuristic approach
      */
     CyclesInterfaceType calculateSimpleHeuristic(const long long total_number_of_elements,
@@ -244,8 +243,8 @@ public:
      * If only one parameter is zero, uses the other parameter's value for both.
      *
      * @param total_size_in_bits Size of the output (or processed data) in bits
+     * @param total_number_of_elements Total number of elements to process (used for the simple-heuristic fallback)
      * @param num_channels Number of channels (for per-channel scalar cost)
-     * @param dtype_bits Bits per element (default: 16 for fp16)
      * @return Number of SHAVE cycles (rounded up)
      */
     CyclesInterfaceType getCycles(const long long total_size_in_bits, const long long total_number_of_elements,

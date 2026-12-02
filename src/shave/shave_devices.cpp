@@ -121,6 +121,10 @@ std::unique_ptr<ShaveSelector> ShaveConfiguration::createHeuristicSelectorWithFa
         auto holder = std::make_unique<ShaveInstanceHolder_HeuristicNPU50_WithFactors>();
         return std::make_unique<ShaveSelector>(std::move(holder));
     }
+    case VPUDevice::NPU_6_0: {
+        auto holder = std::make_unique<ShaveInstanceHolder_HeuristicNPU60_WithFactors>();
+        return std::make_unique<ShaveSelector>(std::move(holder));
+    }
     default:
         // if there is no heuristic selector with factors for the device, return the heuristic selector
         return createHeuristicSelectorForDevice(device);

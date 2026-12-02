@@ -1,11 +1,12 @@
-// Copyright © 2024 Intel Corporation
+// Copyright © 2024-2026 Intel Corporation
 // SPDX-License-Identifier: Apache 2.0
-// LEGAL NOTICE: Your use of this software and any required dependent software (the “Software Package”)
+// LEGAL NOTICE: Your use of this software and any required dependent software (the "Software Package")
 // is subject to the terms and conditions of the software license agreements for the Software Package,
 // which may also include notices, disclaimers, or license terms for third party or open source software
 // included in or with the Software Package, and your use indicates your acceptance of all such terms.
-// Please refer to the “third-party-programs.txt” or other similarly-named text file included with the
+// Please refer to the "third-party-programs.txt" or other similarly-named text file included with the
 // Software Package for additional details.
+
 #include <gtest/gtest.h>
 #include "vpu/shave/shave_instance_holder_factors.h"
 #include "vpu/shave/shave_op_executors.h"
@@ -22,6 +23,7 @@
 // include generated factors population
 #include "vpu/shave/generated_shave_factors_population_heuristic.h"
 #include "vpu/shave/generated_shave_factors_population_npu5.h"
+#include "vpu/shave/generated_shave_factors_population_heuristic_npu6.h"
 
 #include "logger/logger.h"
 #include <algorithm>
@@ -1175,6 +1177,65 @@ TEST_F(ShaveCollectionTest, HeuristicNPU50FactorsDifference) {
             << "Expected at least some operations to have different costs with factors applied";
 }
 
+namespace {
+// Shapes large enough that rounded cycle counts keep the relative tolerance meaningful.
+const std::vector<std::tuple<int, int, int, int>> kDynamicDequantizeShapes = {
+        {100, 100, 50, 1}, {1024, 1, 256, 1}, {256, 256, 16, 1}};
+
+// Checks that DynamicDequantize cost with speed-up factors is the no-factor cost divided by expected_factor.
+void expectDynamicDequantizeCostDividedBy(const ShaveSelector& no_factors, const ShaveSelector& with_factors,
+                                          VPUDevice device, float expected_factor) {
+    const std::string op_name{"DynamicDequantize"};
+    const auto no_factors_list = no_factors.getShaveList();
+    const auto with_factors_list = with_factors.getShaveList();
+    ASSERT_NE(std::find(no_factors_list.begin(), no_factors_list.end(), op_name), no_factors_list.end())
+            << "Missing " << op_name << " without factors for device " << device;
+    ASSERT_NE(std::find(with_factors_list.begin(), with_factors_list.end(), op_name), with_factors_list.end())
+            << "Missing " << op_name << " with factors for device " << device;
+
+    const auto& shave_no_factors = no_factors.getShaveFunction(op_name);
+    const auto& shave_with_factors = with_factors.getShaveFunction(op_name);
+
+    for (const auto& [w, h, c, b] : kDynamicDequantizeShapes) {
+        SHAVEWorkload swl(op_name, device, {VPUTensor(w, h, c, b, DataType::FLOAT16)},
+                          {VPUTensor(w, h, c, b, DataType::FLOAT16)});
+
+        const CyclesInterfaceType cycles_no_factors = shave_no_factors.dpuCycles(swl);
+        const CyclesInterfaceType cycles_with_factors = shave_with_factors.dpuCycles(swl);
+        ASSERT_GT(cycles_with_factors, 0) << "Shape [" << w << ", " << h << ", " << c << ", " << b << "]";
+
+        const float ratio = static_cast<float>(cycles_no_factors) / static_cast<float>(cycles_with_factors);
+        EXPECT_NEAR(ratio, expected_factor, expected_factor * 0.01f)
+                << "DynamicDequantize shape [" << w << ", " << h << ", " << c << ", " << b << "]"
+                << ", no factors: " << cycles_no_factors << ", with factors: " << cycles_with_factors;
+    }
+}
+}  // namespace
+
+TEST_F(ShaveCollectionTest, HeuristicNPU50DynamicDequantizeCostIs25TimesSmaller) {
+    const float expected_factor = 25.0f;
+    PopulatedFactorsLUT_Heuristic factors_lut;
+    EXPECT_FLOAT_EQ(factors_lut.getOperatorFactor("DynamicDequantize"), expected_factor);
+
+    ShaveConfiguration shave_config;
+    const ShaveSelector& no_factors = shave_config.getHeuristicSelector(VPUDevice::NPU_5_0);
+    const ShaveSelector& with_factors = shave_config.getHeuristicSelectorWithFactors(VPUDevice::NPU_5_0);
+
+    expectDynamicDequantizeCostDividedBy(no_factors, with_factors, VPUDevice::NPU_5_0, expected_factor);
+}
+
+TEST_F(ShaveCollectionTest, HeuristicNPU60DynamicDequantizeCostIs25TimesSmaller) {
+    const float expected_factor = 25.0f;
+    PopulatedFactorsLUT_HeuristicNPU6 factors_lut;
+    EXPECT_FLOAT_EQ(factors_lut.getOperatorFactor("DynamicDequantize"), expected_factor);
+
+    ShaveConfiguration shave_config;
+    const ShaveSelector& no_factors = shave_config.getHeuristicSelector(VPUDevice::NPU_6_0);
+    const ShaveSelector& with_factors = shave_config.getHeuristicSelectorWithFactors(VPUDevice::NPU_6_0);
+
+    expectDynamicDequantizeCostDividedBy(no_factors, with_factors, VPUDevice::NPU_6_0, expected_factor);
+}
+
 TEST_F(ShaveCollectionTest, EqualSpecialCase) {
     {
         ShaveInstanceHolder_NPU40 ih;
@@ -1518,7 +1579,7 @@ TEST_F(ShaveDevicesTest, HeuristicSelectorsForEnabledNPUDevicesArePopulated) {
     // newly added mapped NPU enum values fail fast if not wired.
     const auto known_unmapped = []() {
         std::vector<VPUDevice> devices;
-        devices.push_back(VPUDevice::NPU_RESERVED_1);
+        devices.push_back(VPUDevice::NPU_RESERVED);
         return devices;
     }();
 
@@ -1562,7 +1623,7 @@ TEST_F(ShaveDevicesTest, HeuristicSelectorsForEnabledNPUDevicesArePopulated) {
 TEST_F(ShaveDevicesTest, HeuristicSelectorNominalFrequenciesMatchHWCharacteristics) {
     const auto known_unmapped = []() {
         std::vector<VPUDevice> devices;
-        devices.push_back(VPUDevice::NPU_RESERVED_1);
+        devices.push_back(VPUDevice::NPU_RESERVED);
         return devices;
     }();
 

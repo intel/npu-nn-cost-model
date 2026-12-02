@@ -1,5 +1,12 @@
-// Copyright © 2024 Intel Corporation
+// Copyright © 2024-2026 Intel Corporation
 // SPDX-License-Identifier: Apache 2.0
+// LEGAL NOTICE: Your use of this software and any required dependent software (the "Software Package")
+// is subject to the terms and conditions of the software license agreements for the Software Package,
+// which may also include notices, disclaimers, or license terms for third party or open source software
+// included in or with the Software Package, and your use indicates your acceptance of all such terms.
+// Please refer to the "third-party-programs.txt" or other similarly-named text file included with the
+// Software Package for additional details.
+
 // Minimal hand-written Python bindings for VPUNN - DPUMsg functionality only
 
 #include <pybind11/pybind11.h>
@@ -51,7 +58,7 @@ PYBIND11_MODULE(_VPUNN, m) {
         .value("NPU_5_0", VPUNN::VPUDevice::NPU_5_0)
         .value("NPU_5_0_W", VPUNN::VPUDevice::NPU_5_0_W)
         .value("NPU_6_0", VPUNN::VPUDevice::NPU_6_0)
-        .value("NPU_RESERVED_1", VPUNN::VPUDevice::NPU_RESERVED_1);
+        .value("NPU_RESERVED", VPUNN::VPUDevice::NPU_RESERVED);
 
     py::enum_<VPUNN::DataType>(m, "DataType")
         .value("UINT8", VPUNN::DataType::UINT8)
@@ -101,8 +108,9 @@ PYBIND11_MODULE(_VPUNN, m) {
         .value("CUBOID_16x16", VPUNN::ExecutionMode::CUBOID_16x16)
         .value("CUBOID_8x16", VPUNN::ExecutionMode::CUBOID_8x16)
         .value("CUBOID_4x16", VPUNN::ExecutionMode::CUBOID_4x16)
-        .value("dCIM_32x128", VPUNN::ExecutionMode::dCIM_32x128)
-        .value("dCIM_64x128", VPUNN::ExecutionMode::dCIM_64x128);
+        .value("dCIM_32x128", VPUNN::ExecutionMode::dCIM_32x128) // IC128_OC32
+        .value("dCIM_64x128", VPUNN::ExecutionMode::dCIM_64x128) // IC32_OC32
+        ;
 
     py::enum_<VPUNN::Layout>(m, "Layout")
         .value("ZMAJOR", VPUNN::Layout::ZMAJOR)

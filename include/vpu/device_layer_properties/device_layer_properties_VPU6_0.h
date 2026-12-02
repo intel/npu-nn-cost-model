@@ -1,10 +1,10 @@
-// Copyright © 2024 Intel Corporation
+// Copyright © 2024-2026 Intel Corporation
 // SPDX-License-Identifier: Apache 2.0
-// LEGAL NOTICE: Your use of this software and any required dependent software (the “Software Package”)
+// LEGAL NOTICE: Your use of this software and any required dependent software (the "Software Package")
 // is subject to the terms and conditions of the software license agreements for the Software Package,
 // which may also include notices, disclaimers, or license terms for third party or open source software
 // included in or with the Software Package, and your use indicates your acceptance of all such terms.
-// Please refer to the “third-party-programs.txt” or other similarly-named text file included with the
+// Please refer to the "third-party-programs.txt" or other similarly-named text file included with the
 // Software Package for additional details.
 
 #ifndef LAYER_PROPERTIES_VPU6_0_H
@@ -51,7 +51,7 @@ struct VPU6_0_LayerPropertiesData {
               ExecutionMode::CUBOID_4x16}}};  ///< map of operation to valid execution modes. if not in map will use the
                                               ///< default from impl that normally is all
 
-    /// dCIM on NPU6 supports only the 32x128 tile size
+    /// dCIM on NPU6 supports only the 32x128 tile size. Proper name:   IC=128 OC=32
     inline static const std::vector<ExecutionMode> dcim_exec_modes{ExecutionMode::dCIM_32x128};
 
     inline static const ExecutionMode default_execution_mode{

@@ -1,11 +1,12 @@
-// Copyright © 2025 Intel Corporation
+// Copyright © 2025-2026 Intel Corporation
 // SPDX-License-Identifier: Apache 2.0
-// LEGAL NOTICE: Your use of this software and any required dependent software (the “Software Package”)
+// LEGAL NOTICE: Your use of this software and any required dependent software (the "Software Package")
 // is subject to the terms and conditions of the software license agreements for the Software Package,
 // which may also include notices, disclaimers, or license terms for third party or open source software
 // included in or with the Software Package, and your use indicates your acceptance of all such terms.
-// Please refer to the “third-party-programs.txt” or other similarly-named text file included with the
+// Please refer to the "third-party-programs.txt" or other similarly-named text file included with the
 // Software Package for additional details.
+
 #ifndef VPUNN_DMANN_ADAPTER_H
 #define VPUNN_DMANN_ADAPTER_H
 
@@ -43,6 +44,7 @@ public:
 
     /// @brief Calculate cost by converting workload and delegating to target provider
     /// @param wl The input workload (of type WlT)
+    /// @param cost_source optional output pointer; if provided, it is set to a string identifying the cost source
     /// @return The cost cycles from the underlying provider
     CyclesInterfaceType get_cost(const WlT& wl, std::string* cost_source = nullptr) const override {
         return provider_wrapper_->get_cost_converted(wl, cost_source);

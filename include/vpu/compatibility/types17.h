@@ -1,10 +1,10 @@
 // Copyright © 2026 Intel Corporation
 // SPDX-License-Identifier: Apache 2.0
-// LEGAL NOTICE: Your use of this software and any required dependent software (the “Software Package”)
+// LEGAL NOTICE: Your use of this software and any required dependent software (the "Software Package")
 // is subject to the terms and conditions of the software license agreements for the Software Package,
 // which may also include notices, disclaimers, or license terms for third party or open source software
 // included in or with the Software Package, and your use indicates your acceptance of all such terms.
-// Please refer to the “third-party-programs.txt” or other similarly-named text file included with the
+// Please refer to the "third-party-programs.txt" or other similarly-named text file included with the
 // Software Package for additional details.
 
 #ifndef VPUNN_TYPES_17_H
@@ -171,8 +171,8 @@ enum class ExecutionMode {
     CUBOID_16x16,  // from 27, 40 :  NTHW/NTK = 16/4,   50 : NTHW/NTK = 16/2
     CUBOID_8x16,   // from 27, 40 :  NTHW/NTK = 8/8     50 : NTHW/NTK = 8/4
     CUBOID_4x16,   // from 27, 40 :  NTHW/NTK = 4/16    50 : NTHW/NTK = 4/8
-    dCIM_32x128,   // from 60 :      NTHW/NTK =
-    dCIM_64x128,   // from 70 : 	 NTHW/NTK =, new in this version
+    dCIM_32x128,   // from XX     :  IC=128 OC=32
+    dCIM_64x128,   // from XX+1   :  IC=32  OC=32 . Note that the name is misleading. New in this version
     __size
 };
 
@@ -244,7 +244,7 @@ CompatibleEnum convert(PresentEnum present_day_value_type) {
 
 }  // namespace intf_17
 
-struct NPU_RESERVED_10Capabilities {
+struct NPU_RESERVED0Capabilities {
     static inline const std::set<std::string> capabilities = {
             "DW_MXP_AVP_SupportsMoreThan64Ch", "dcim", "uint16",  //
             "fp4"                                                 // new in this version
@@ -302,6 +302,7 @@ protected:
      * @param workload a DPUWorkload
      * @param debug_offset [out] is the offset where a new value can be written. interpreted as how many positions were
      * written
+     * @param destination_descriptor [out] the descriptor vector to be populated with the transformed workload
      * @tparam only_simulate, if true then no data is actually written, only the offset is computed
      * @return std::vector<T>& a DPUWorkload descriptor
      */
@@ -393,7 +394,7 @@ protected:
 
     /// how big the descriptor is, fixed at type.
     /// increased size by 6 fields overall: 3 FLOAT4 fields, 3 INT32 one-hot fields,
-    /// 1 execution mode field added, and 1 REDUCE_SUMSQUARES operation removed 
+    /// 1 execution mode field added, and 1 REDUCE_SUMSQUARES operation removed
     /// now has size 64
     inline static constexpr size_t size_of_descriptor{
             44 + 3 + 3 + 3  // old
@@ -434,7 +435,7 @@ public:
 //---------------------------------------------------------
 template <class T>
 using Preprocessing_Interface17 =
-        Preprocessing_Interface17_Archetype<T, NN7XInputAdapter, NNVersions::VERSION_17_NPU_RESERVED_10, NPU_RESERVED_10Capabilities>;
+        Preprocessing_Interface17_Archetype<T, NN7XInputAdapter, NNVersions::VERSION_17_NPU_RESERVED0, NPU_RESERVED0Capabilities>;
 
 }  // namespace VPUNN
 

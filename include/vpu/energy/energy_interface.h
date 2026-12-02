@@ -1,10 +1,10 @@
-// Copyright © 2024 Intel Corporation
+// Copyright © 2024-2026 Intel Corporation
 // SPDX-License-Identifier: Apache 2.0
-// LEGAL NOTICE: Your use of this software and any required dependent software (the “Software Package”)
+// LEGAL NOTICE: Your use of this software and any required dependent software (the "Software Package")
 // is subject to the terms and conditions of the software license agreements for the Software Package,
 // which may also include notices, disclaimers, or license terms for third party or open source software
 // included in or with the Software Package, and your use indicates your acceptance of all such terms.
-// Please refer to the “third-party-programs.txt” or other similarly-named text file included with the
+// Please refer to the "third-party-programs.txt" or other similarly-named text file included with the
 // Software Package for additional details.
 
 #ifndef VPUNN_ENERGY_INTERFACE_H
@@ -40,6 +40,8 @@ public:
      * @param all_service_provider_ is a reference to the cost model: Used to provide services as DPU, DMA and other
      * services that are now part of VPUCostModel. In the feature this all_service_provider_ will be removed and
      * replaced with some specific providers for each service
+     *
+     * @param shave_service_provider_ is a reference to the SHAVE cost model: Used to provide SHAVE related services
      *
      * @param performance_ is a reference to the performance model: Used to access the performance provider
      */
@@ -102,7 +104,7 @@ public:
      * The value is calculated using the Estimated Runtime (cycles) by VPUNN.
      * If VPUNN is missing the TheoreticalCycles are used
      *
-     * @param workload a DPUWorkload
+     * @param wl a DPUWorkload
      * @return  DPUWorkload hardware utilization (zero signals problems)
      */
     float hw_utilization(const DPUWorkload& wl) const {
@@ -117,7 +119,7 @@ public:
      * The value is calculated using the Estimated Runtime (cycles) by VPUNN.
      * If VPUNN is missing the TheoreticalCycles are used
      *
-     * @param workload a DPUWorkload
+     * @param wl a DPUWorkload
      * @return  DPUWorkload hardware utilization (zero signals problems)
      */
     float power_mac_hw_utilization(const DPUWorkload& wl) const {
@@ -140,7 +142,7 @@ public:
      * Values larger than 1 can  be obtained if the ideal_cycles are larger than eNN estimated ones
      * result = ideal_cycles/estimatedNNCycles
      *
-     * @param workload a DPUWorkload
+     * @param real_cycles the NN estimated (real) cycles, used as denominator for the utilization
      * @param ideal_cycles the reference ideal cycles against to compute the utilization
      * @return  DPUWorkload hardware utilization (zero signals problems)
      */

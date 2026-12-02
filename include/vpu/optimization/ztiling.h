@@ -1,10 +1,10 @@
-// Copyright © 2024 Intel Corporation
+// Copyright © 2024-2026 Intel Corporation
 // SPDX-License-Identifier: Apache 2.0
-// LEGAL NOTICE: Your use of this software and any required dependent software (the “Software Package”)
+// LEGAL NOTICE: Your use of this software and any required dependent software (the "Software Package")
 // is subject to the terms and conditions of the software license agreements for the Software Package,
 // which may also include notices, disclaimers, or license terms for third party or open source software
 // included in or with the Software Package, and your use indicates your acceptance of all such terms.
-// Please refer to the “third-party-programs.txt” or other similarly-named text file included with the
+// Please refer to the "third-party-programs.txt" or other similarly-named text file included with the
 // Software Package for additional details.
 
 #ifndef VPUNN_ZTILING_H
@@ -102,8 +102,8 @@ private:
     static constexpr unsigned int MAX_VALID_ZTILE_EXPONENT = 8;
 
     static SmartRanges getValidIntraTilesChannelsOptions(VPUDevice device) {
-        // for NPU_RESERVED_1 and beyond we support more than 64 ch for operations like DW_CONV, AVGPOOL, MAXPOOL
-        if (device >= VPUDevice::NPU_RESERVED_1)
+        // for NPU_RESERVED and beyond we support more than 64 ch for operations like DW_CONV, AVGPOOL, MAXPOOL
+        if (device >= VPUDevice::NPU_RESERVED)
             return SmartRanges{16, 256, 16, 32};
         return SmartRanges{16, 64, 16, 32};  // 16,32,64
     }

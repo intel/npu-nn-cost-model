@@ -1,10 +1,10 @@
 // Copyright © 2026 Intel Corporation
 // SPDX-License-Identifier: Apache 2.0
-// LEGAL NOTICE: Your use of this software and any required dependent software (the “Software Package”)
+// LEGAL NOTICE: Your use of this software and any required dependent software (the "Software Package")
 // is subject to the terms and conditions of the software license agreements for the Software Package,
 // which may also include notices, disclaimers, or license terms for third party or open source software
 // included in or with the Software Package, and your use indicates your acceptance of all such terms.
-// Please refer to the “third-party-programs.txt” or other similarly-named text file included with the
+// Please refer to the "third-party-programs.txt" or other similarly-named text file included with the
 // Software Package for additional details.
 
 #include "logger/global_utest_logger.h"
@@ -21,6 +21,12 @@ namespace VPUNN_unit_tests {
 namespace utest_log {
 
 /// Returns the singleton instance for the shared unit-test logger.
+///
+/// Known shutdown limitation: the instance is created on first use and destroyed at exit in reverse order of
+/// construction completion. A static object constructed before the first log call that does not log in its
+/// constructor but logs in its destructor (e.g. via `tout`/`Stream`) may run after this logger is destroyed,
+/// which is undefined behaviour. If that case ever arises, use a never-destroyed instance instead:
+/// `static auto* logger = new GlobalUTestLogger{}; return *logger;`.
 GlobalUTestLogger& GlobalUTestLogger::instance() {
     static GlobalUTestLogger logger{};
     return logger;
@@ -34,11 +40,6 @@ void GlobalUTestLogger::set_level(Level::level_enum level) {
 /// Returns the current minimum severity threshold for the shared logger.
 Level::level_enum GlobalUTestLogger::level() const {
     return logger_.level();
-}
-
-/// Checks whether the given severity would currently be emitted.
-bool GlobalUTestLogger::should_log(Level::level_enum level) const {
-    return logger_.should_log(level);
 }
 
 /// Emits a message through the shared logger at the requested severity.

@@ -1,10 +1,10 @@
-// Copyright © 2024 Intel Corporation
+// Copyright © 2024-2026 Intel Corporation
 // SPDX-License-Identifier: Apache 2.0
-// LEGAL NOTICE: Your use of this software and any required dependent software (the “Software Package”)
+// LEGAL NOTICE: Your use of this software and any required dependent software (the "Software Package")
 // is subject to the terms and conditions of the software license agreements for the Software Package,
 // which may also include notices, disclaimers, or license terms for third party or open source software
 // included in or with the Software Package, and your use indicates your acceptance of all such terms.
-// Please refer to the “third-party-programs.txt” or other similarly-named text file included with the
+// Please refer to the "third-party-programs.txt" or other similarly-named text file included with the
 // Software Package for additional details.
 
 #ifndef NN_DESCRIPTOR_VERSIONS_H
@@ -30,7 +30,7 @@ enum class NNVersions : int {
     VERSION_15_NPU61 = 6115,  ///< version 15 used for NPU61 devices with a NN taken from NPU5 (5114 trained NNs). Its a
                               ///< intermediate precursor for proper NPU6
     VERSION_16_NPU62 = 6216,  ///< version 16 to be used for NPU6 trained NNs DRAFT/INCOMPLETE
-    VERSION_17_NPU_RESERVED_10 = 7017,  ///< version 17 to be used for NPU_RESERVED_1 trained NNs 
+    VERSION_17_NPU_RESERVED0 = 7017,  ///< version 17 to be used for NPU_RESERVED trained NNs 
 };
 /// @brief enum for NN descriptor versions (input versions)
 enum class NNVersionsDMA : int {

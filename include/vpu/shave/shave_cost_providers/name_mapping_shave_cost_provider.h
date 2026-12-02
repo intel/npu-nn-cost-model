@@ -1,4 +1,4 @@
-// Copyright © 2025 Intel Corporation
+// Copyright © 2025-2026 Intel Corporation
 // SPDX-License-Identifier: Apache 2.0
 // LEGAL NOTICE: Your use of this software and any required dependent software (the "Software Package")
 // is subject to the terms and conditions of the software license agreements for the Software Package,
@@ -6,6 +6,7 @@
 // included in or with the Software Package, and your use indicates your acceptance of all such terms.
 // Please refer to the "third-party-programs.txt" or other similarly-named text file included with the
 // Software Package for additional details.
+
 #ifndef VPUNN_NAME_MAPPING_SHAVE_COST_PROVIDER_H
 #define VPUNN_NAME_MAPPING_SHAVE_COST_PROVIDER_H
 

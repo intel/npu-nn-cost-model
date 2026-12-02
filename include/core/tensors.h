@@ -1,10 +1,10 @@
-// Copyright © 2024 Intel Corporation
+// Copyright © 2024-2026 Intel Corporation
 // SPDX-License-Identifier: Apache 2.0
-// LEGAL NOTICE: Your use of this software and any required dependent software (the “Software Package”)
+// LEGAL NOTICE: Your use of this software and any required dependent software (the "Software Package")
 // is subject to the terms and conditions of the software license agreements for the Software Package,
 // which may also include notices, disclaimers, or license terms for third party or open source software
 // included in or with the Software Package, and your use indicates your acceptance of all such terms.
-// Please refer to the “third-party-programs.txt” or other similarly-named text file included with the
+// Please refer to the "third-party-programs.txt" or other similarly-named text file included with the
 // Software Package for additional details.
 
 #ifndef CORE_TENSORS_H
@@ -330,8 +330,6 @@ Tensor<T> stair(const std::vector<unsigned int>& dimensions) {
     return t;
 }
 
-}  // namespace VPUNN
-
 /**
  * @brief Overload of operator << (to use Tensor with cout)
  *
@@ -341,7 +339,7 @@ Tensor<T> stair(const std::vector<unsigned int>& dimensions) {
  * @return std::ostream&
  */
 template <typename T>
-std::ostream& operator<<(std::ostream& os, const VPUNN::Tensor<T>& t) {
+std::ostream& operator<<(std::ostream& os, const Tensor<T>& t) {
     os << "[";
     for (int idx = 0; idx < t.size(); idx++) {
         os << t[idx] << " ";
@@ -349,5 +347,7 @@ std::ostream& operator<<(std::ostream& os, const VPUNN::Tensor<T>& t) {
     os << "]";
     return os;
 }
+
+}  // namespace VPUNN
 
 #endif  // CORE_TENSORS_H
