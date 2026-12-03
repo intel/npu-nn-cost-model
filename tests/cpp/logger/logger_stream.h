@@ -1,10 +1,10 @@
 // Copyright © 2026 Intel Corporation
 // SPDX-License-Identifier: Apache 2.0
-// LEGAL NOTICE: Your use of this software and any required dependent software (the “Software Package”)
+// LEGAL NOTICE: Your use of this software and any required dependent software (the "Software Package")
 // is subject to the terms and conditions of the software license agreements for the Software Package,
 // which may also include notices, disclaimers, or license terms for third party or open source software
 // included in or with the Software Package, and your use indicates your acceptance of all such terms.
-// Please refer to the “third-party-programs.txt” or other similarly-named text file included with the
+// Please refer to the "third-party-programs.txt" or other similarly-named text file included with the
 // Software Package for additional details.
 
 #ifndef VPUNN_UTEST_LOGGER_STREAM_H
@@ -53,50 +53,44 @@ public:
      */
     Stream& operator=(const Stream&) = delete;
     /**
-     * Moving is disabled because the destructor is the single place where the message is flushed.
-     * A moved object would make ownership unclear.
+     * Transfers the pending buffer and replaces the source's buffer with an empty one.
      */
-    Stream(Stream&&) = delete;
+    Stream(Stream&& other);
     /**
-     * Move assignment is disabled for the same reason: one message must have one owner, and the
-     * flush happens in exactly one destructor. This also avoids the compiler warning caused by
-     * the class storing const members (`level_` and `enabled_`), which cannot be assigned by the
-     * implicitly generated move assignment operator.
+     * Moving into an existing Stream could replace its buffered message before its destructor logs it.
      */
     Stream& operator=(Stream&&) = delete;
 
     /**
-     * @brief Appends a value to the buffered message if logging is enabled.
+     * @brief Appends a value to the buffered message.
      *
      * @tparam T Type of the value being streamed.
      * @param value Value to append to the internal message buffer.
      * @return Reference to the same stream for chaining.
      */
-    template <typename T>
+    template <typename T = std::ostream&(std::ostream&)>
     Stream& operator<<(const T& value) {
         buffer_ << value;
         return *this;
     }
 
     /**
-     * @brief Handles stream manipulators such as `std::endl` or `std::flush`.
+     * @brief Switches the active severity for the rest of the statement.
      *
-     * @param manipulator Std stream manipulator to process on the local buffer.
+     * Flushes whatever has been buffered so far under the current severity,
+     * clears the buffer, and continues accumulating under the new severity.
+     * This lets a single statement log multiple segments at different
+     * severities, e.g. `utest_log::tout << Level::warn << "a" << Level::info << "b";`.
+     *
+     * @param level New severity for content streamed in after this call.
      * @return Reference to the same stream for chaining.
      */
-    Stream& operator<<(std::ostream& (*manipulator)(std::ostream&));
-
-    /**
-     * @brief Handles `std::ios_base` manipulators.
-     *
-     * @param manipulator Std stream manipulator to process on the local buffer.
-     * @return Reference to the same stream for chaining.
-     */
-    Stream& operator<<(std::ios_base& (*manipulator)(std::ios_base&));
+    Stream& operator<<(Level::level_enum level);
 
 private:
-    /// Severity associated with this stream instance.
-    const Level::level_enum level_;
+    /// Severity currently active for this stream instance. Mutable: `operator<<(Level::level_enum)`
+    /// switches it mid-statement after flushing whatever was buffered under the previous value.
+    Level::level_enum level_;
 
     /// Accumulates the message payload until the stream is destroyed.
     std::ostringstream buffer_{};

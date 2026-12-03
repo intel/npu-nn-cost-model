@@ -1,10 +1,10 @@
-// Copyright © 2024 Intel Corporation
+// Copyright © 2024-2026 Intel Corporation
 // SPDX-License-Identifier: Apache 2.0
-// LEGAL NOTICE: Your use of this software and any required dependent software (the “Software Package”)
+// LEGAL NOTICE: Your use of this software and any required dependent software (the "Software Package")
 // is subject to the terms and conditions of the software license agreements for the Software Package,
 // which may also include notices, disclaimers, or license terms for third party or open source software
 // included in or with the Software Package, and your use indicates your acceptance of all such terms.
-// Please refer to the “third-party-programs.txt” or other similarly-named text file included with the
+// Please refer to the "third-party-programs.txt" or other similarly-named text file included with the
 // Software Package for additional details.
 
 #ifndef VPUNN_RUNTIME_H
@@ -167,6 +167,7 @@ public:
      * @tparam T input input_array datatype
      * @param input_array input data
      * @param input_size input data size
+     * @param current_model_buffer_data external buffer holding the inference inputs and outputs
      * @return pointer to one or more values containing the inference result, it is a pointer inside of thr
      * InferenceExecutionData buffer
      */
@@ -189,6 +190,7 @@ public:
      *
      * @tparam T input input_array datatype
      * @param input_tensor input data
+     * @param current_model_buffer_data external buffer holding the inference inputs and outputs
      * @return one or more values containing the inference result
      */
     // template <class T>

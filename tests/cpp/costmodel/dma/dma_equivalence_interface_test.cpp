@@ -1,4 +1,4 @@
-// Copyright © 2024 Intel Corporation
+// Copyright © 2024-2026 Intel Corporation
 // SPDX-License-Identifier: Apache 2.0
 // LEGAL NOTICE: Your use of this software and any required dependent software (the "Software Package")
 // is subject to the terms and conditions of the software license agreements for the Software Package,
@@ -44,8 +44,8 @@
 /// descriptors, so starting from a descriptor and comparing DMA(desc) against
 /// DMA(demoted_wl) crosses two different algorithms — those tests are DISABLED.
 ///
-/// Devices covered: VPU_2_7, VPU_4_0, NPU_5_0, NPU_6_0, NPU_RESERVED_1
-/// (NPU_5_0 / NPU_6_0 / NPU_RESERVED_1 are compiled in only when the respective embargo guard is set.)
+/// Devices covered: VPU_2_7, VPU_4_0, NPU_5_0, NPU_6_0, NPU_RESERVED
+/// (NPU_5_0 / NPU_6_0 / NPU_RESERVED are compiled in only when the respective embargo guard is set.)
 
 #include <gtest/gtest.h>
 

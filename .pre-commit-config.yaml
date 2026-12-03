@@ -11,7 +11,7 @@ repos:
       name: Check embargo names
       entry: ./.githooks/embargo-names.sh
       language: script
-      stages: [commit]
+      stages: [pre-commit]
     - id: embargo-names-commit-msg
       name: Check embargo names in the commit message
       entry: ./.githooks/embargo-names-commit-msg.sh
@@ -22,12 +22,12 @@ repos:
       name: Check license
       entry: ./.githooks/check-license.sh
       language: script
-      stages: [commit]
+      stages: [pre-commit]
     - id: check-documentation
       name: Check documentation
       entry: ./.githooks/check-documentation.sh
       language: script
-      stages: [commit]
+      stages: [pre-commit]
 - repo: https://github.com/pre-commit/mirrors-clang-format
   rev: v10.0.1
   hooks:

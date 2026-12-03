@@ -1,10 +1,10 @@
-// Copyright © 2025 Intel Corporation
+// Copyright © 2025-2026 Intel Corporation
 // SPDX-License-Identifier: Apache 2.0
-// LEGAL NOTICE: Your use of this software and any required dependent software (the “Software Package”)
+// LEGAL NOTICE: Your use of this software and any required dependent software (the "Software Package")
 // is subject to the terms and conditions of the software license agreements for the Software Package,
 // which may also include notices, disclaimers, or license terms for third party or open source software
 // included in or with the Software Package, and your use indicates your acceptance of all such terms.
-// Please refer to the “third-party-programs.txt” or other similarly-named text file included with the
+// Please refer to the "third-party-programs.txt" or other similarly-named text file included with the
 // Software Package for additional details.
 
 #ifndef VPUNN_TYPES_16_H
@@ -171,7 +171,7 @@ enum class ExecutionMode {
     CUBOID_16x16,  // from 27, 40 :  NTHW/NTK = 16/4,   50 : NTHW/NTK = 16/2
     CUBOID_8x16,   // from 27, 40 :  NTHW/NTK = 8/8     50 : NTHW/NTK = 8/4
     CUBOID_4x16,   // from 27, 40 :  NTHW/NTK = 4/16    50 : NTHW/NTK = 4/8
-    dCIM_32x128,   // from 60 :      NTHW/NTK =
+    dCIM_32x128,   // from 60     :  IC=128 OC=32
     __size
 };
 
@@ -185,11 +185,13 @@ template <>
 inline const EnumMap& mapToText<ExecutionMode>() {
     return ExecutionMode_ToText;
 }
-static const EnumTextLogicalMap exec_logical_map{link_logical("CUBOID_16x16", "CUBOID_16x16"),  //
-                                                 link_logical("CUBOID_8x16", "CUBOID_8x16"),    //
-                                                 link_logical("CUBOID_4x16", "CUBOID_4x16"),    //
-                                                 link_logical("dCIM_32x128", "dCIM_32x128"),    //
-                                                 link_logical("dCIM_64x128", "dCIM_32x128")};   // for NPU_RESERVED_1 mock
+static const EnumTextLogicalMap exec_logical_map{
+        link_logical("CUBOID_16x16", "CUBOID_16x16"),  //
+        link_logical("CUBOID_8x16", "CUBOID_8x16"),    //
+        link_logical("CUBOID_4x16", "CUBOID_4x16"),    //
+        link_logical("dCIM_32x128", "dCIM_32x128"),    //
+        link_logical("dCIM_64x128", "dCIM_32x128"),    // for mock purposes map it to the supported one
+};
 template <>
 inline const EnumTextLogicalMap& mapToLogicalText<ExecutionMode>() {
     return exec_logical_map;
@@ -298,6 +300,7 @@ protected:
      * @param workload a DPUWorkload
      * @param debug_offset [out] is the offset where a new value can be written. interpreted as how many positions were
      * written
+     * @param destination_descriptor [out] the descriptor vector to be populated with the transformed workload
      * @tparam only_simulate, if true then no data is actually written, only the offset is computed
      * @return std::vector<T>& a DPUWorkload descriptor
      */
@@ -334,8 +337,8 @@ protected:
             const VPUTensor desc_output0 = DeviceAdapter::adjust_output_for_descriptor(operation, workload);
             offset = ins.template insert<only_simulate>(desc_output0,
                                                         offset);  // not to adjust based on output_autopad
-            // also the training space should have data where channels are not padded (because they will be autopadded in
-            // DPU in HW)
+            // also the training space should have data where channels are not padded (because they will be autopadded
+            // in DPU in HW)
         }
 
         offset = ins.template insert<only_simulate>(workload.kernels[0], offset);

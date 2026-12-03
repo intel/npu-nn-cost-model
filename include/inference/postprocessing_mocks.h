@@ -1,10 +1,10 @@
-// Copyright © 2024 Intel Corporation
+// Copyright © 2024-2026 Intel Corporation
 // SPDX-License-Identifier: Apache 2.0
-// LEGAL NOTICE: Your use of this software and any required dependent software (the “Software Package”)
+// LEGAL NOTICE: Your use of this software and any required dependent software (the "Software Package")
 // is subject to the terms and conditions of the software license agreements for the Software Package,
 // which may also include notices, disclaimers, or license terms for third party or open source software
 // included in or with the Software Package, and your use indicates your acceptance of all such terms.
-// Please refer to the “third-party-programs.txt” or other similarly-named text file included with the
+// Please refer to the "third-party-programs.txt" or other similarly-named text file included with the
 // Software Package for additional details.
 
 #ifndef POSTPROCESSING_MOCKS_H
@@ -194,7 +194,7 @@ private:
     /// @brief gets a factor for a DW CONV operation.
     /// The factor is obtained from pre-filled factors arrays depending on type (of input), channels and kernel size
     ///
-    /// @precondition the workload is a DW_CONV, well formed
+    /// @pre the workload is a DW_CONV, well formed
     ///
     /// @param w the workload to be analyzed
     ///
@@ -238,7 +238,7 @@ private:
     /// @brief gets a factor for a DW CONV operation.
     /// depends only on output channels number (multiple of 16) and input channels number
     ///
-    /// @precondition the workload is a CM_CONV
+    /// @pre the workload is a CM_CONV
     ///
     /// @param w the workload to be analyzed
     ///

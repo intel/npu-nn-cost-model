@@ -1,10 +1,10 @@
-// Copyright © 2024 Intel Corporation
+// Copyright © 2024-2026 Intel Corporation
 // SPDX-License-Identifier: Apache 2.0
-// LEGAL NOTICE: Your use of this software and any required dependent software (the “Software Package”)
+// LEGAL NOTICE: Your use of this software and any required dependent software (the "Software Package")
 // is subject to the terms and conditions of the software license agreements for the Software Package,
 // which may also include notices, disclaimers, or license terms for third party or open source software
 // included in or with the Software Package, and your use indicates your acceptance of all such terms.
-// Please refer to the “third-party-programs.txt” or other similarly-named text file included with the
+// Please refer to the "third-party-programs.txt" or other similarly-named text file included with the
 // Software Package for additional details.
 
 #ifndef VPUNN_SERIALIZER_H
@@ -307,6 +307,7 @@ public:
     /// The original header and additional fields are concatenated into a unique set of fields
     /// @param additional_fields fields to be added - returns if empty
     /// @param orig_open_mode the file mode intended to open the file
+    /// @param strict_readonly_file if true the file is treated as read-only and its content is not altered
     void update_header(const std::vector<std::string>& additional_fields, FileMode orig_open_mode,
                        bool strict_readonly_file) {
         // If no additional_fields just return
@@ -377,6 +378,7 @@ public:
 
     /// @brief Reads a line from filestream as well as decoding depending on file format.
     /// @param read_tokens in List of values decoded from the line of text.
+    /// @param index optional zero-based line index to seek to before reading; negative reads the next line
     bool readln(std::vector<std::string>& read_tokens, const int& index = -1) {
         if (index >= 0 && index < static_cast<int>(line_positions.size())) {
             file_stream.seekg(line_positions[index], std::ios::beg);

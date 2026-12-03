@@ -1,10 +1,10 @@
-// Copyright © 2024 Intel Corporation
+// Copyright © 2024-2026 Intel Corporation
 // SPDX-License-Identifier: Apache 2.0
-// LEGAL NOTICE: Your use of this software and any required dependent software (the “Software Package”)
+// LEGAL NOTICE: Your use of this software and any required dependent software (the "Software Package")
 // is subject to the terms and conditions of the software license agreements for the Software Package,
 // which may also include notices, disclaimers, or license terms for third party or open source software
 // included in or with the Software Package, and your use indicates your acceptance of all such terms.
-// Please refer to the “third-party-programs.txt” or other similarly-named text file included with the
+// Please refer to the "third-party-programs.txt" or other similarly-named text file included with the
 // Software Package for additional details.
 
 #ifndef DMA_POST_PROCESSING_H
@@ -52,7 +52,7 @@ protected:
      * set the bool output_support on either true or false. In case that we don't know the version that is coming than,
      * we are going to not support that version.
      *
-     *@param output_version the output version of the Model
+     *@param version the output version of the Model
      */
     void set_output_version(const int version) {
         // based on known output versions that we support:

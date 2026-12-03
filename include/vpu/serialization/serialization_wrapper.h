@@ -1,10 +1,10 @@
-// Copyright © 2024 Intel Corporation
+// Copyright © 2024-2026 Intel Corporation
 // SPDX-License-Identifier: Apache 2.0
-// LEGAL NOTICE: Your use of this software and any required dependent software (the “Software Package”)
+// LEGAL NOTICE: Your use of this software and any required dependent software (the "Software Package")
 // is subject to the terms and conditions of the software license agreements for the Software Package,
 // which may also include notices, disclaimers, or license terms for third party or open source software
 // included in or with the Software Package, and your use indicates your acceptance of all such terms.
-// Please refer to the “third-party-programs.txt” or other similarly-named text file included with the
+// Please refer to the "third-party-programs.txt" or other similarly-named text file included with the
 // Software Package for additional details.
 
 #ifndef VPUNN_SERIALIZATION_WRAPPER_H
@@ -65,17 +65,10 @@ public:
     /**
      * @brief Constructs a CostSerializationWrap object
      *
-     * @param ser            Reference to the CSVSerializer used for output
-     * @param validator      Reference to the LayersValidation object for layer validation
-     * @param model          Reference to the VPUCostModel used for cost calculations
-     * @param split_context_ Specifies the serialization context (LayerCycles or LayerPreSplitCycles)
-     * @param detailed_split Reference to a pointer for detailed split information
-     *                      - If the caller provides a non-null pointer, it will be used as-is
-     *                      - If the caller provides nullptr and serialization is enabled,
-     *                        the constructor allocates and manages a local LayerSplitInfo,
-     *                        and updates the caller's pointer to point to it
-     * @param inhibit        If true, disables serialization regardless of environment settings (default: false).
-     *
+     * @param ser     Reference to the CSVSerializer used for output
+     * @param inhibit If true, disables serialization regardless of environment settings (default: false).
+     * @param the_uid Unique id used for serialization, computed from layer and context info (default: 0).
+       *
      * The constructor ensures that detailed_split always points to a valid LayerSplitInfo
      * during the lifetime of this object if serialization is enabled, and manages its lifetime
      * internally if it was allocated here

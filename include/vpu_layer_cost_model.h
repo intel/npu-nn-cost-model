@@ -1,10 +1,10 @@
-// Copyright © 2024 Intel Corporation
+// Copyright © 2024-2026 Intel Corporation
 // SPDX-License-Identifier: Apache 2.0
-// LEGAL NOTICE: Your use of this software and any required dependent software (the “Software Package”)
+// LEGAL NOTICE: Your use of this software and any required dependent software (the "Software Package")
 // is subject to the terms and conditions of the software license agreements for the Software Package,
 // which may also include notices, disclaimers, or license terms for third party or open source software
 // included in or with the Software Package, and your use indicates your acceptance of all such terms.
-// Please refer to the “third-party-programs.txt” or other similarly-named text file included with the
+// Please refer to the "third-party-programs.txt" or other similarly-named text file included with the
 // Software Package for additional details.
 
 #ifndef VPUNN_LAYER_COST_MODEL_H
@@ -175,6 +175,9 @@ public:
      * @param profile enable/disable profiling
      * @param cache_size the size of the LRUCache
      * @param batch_size model batch size
+     * @param dpu_cache_filename the name of the preloaded cache file for the DPU model
+     * @param shave_cache_filename the name of the preloaded cache file for the SHAVE model
+     * @param tryToLoadPairedCache see L1 DPU constructor details for this
      */
     explicit VPULayerCostModel(
             VPUDevice device,                               ///< target device for the internal L1 model
@@ -183,8 +186,8 @@ public:
             bool profile = false,                           ///< enable/disable profiling (DPU?), LEGACY
             const unsigned int cache_size = 16384,          ///< the size of the dynamic cache for DPU model
             const unsigned int batch_size = 1,              ///< model batch size for DPU
-            const std::string& dpu_cache_filename = "",     /// < the name of the preloaded cache file for DPU model
-            const std::string& shave_cache_filename = "",   /// < the name of the preloaded cache file for SHAVE
+            const std::string& dpu_cache_filename = "",     ///< the name of the preloaded cache file for DPU model
+            const std::string& shave_cache_filename = "",   ///< the name of the preloaded cache file for SHAVE
             bool tryToLoadPairedCache = false               ///< see L1 DPU constructor details for this
             )
             : ptr_internal_dpu_cost_provider{
@@ -205,20 +208,22 @@ public:
      * @param profile enable/disable profiling
      * @param cache_size the size of the LRUCache
      * @param batch_size model batch size
+     * @param dpu_cache_data the content of the preloaded cache file for the DPU model
+     * @param shave_cache_data_length the size of the shave_cache_data buffer
      */
     explicit VPULayerCostModel(
             VPUDevice device,                          ///< target device for the internal L1 model
             const char* model_data,                    ///> a buffer containing a .vpunn model
             size_t model_data_length,                  ///< the size of the model_data buffer
-            bool copy_model_data,                      ///> enable/disable the memcopy of the buffer
+            bool copy_model_data,                      ///< enable/disable the memcopy of the buffer
             const DMACostModelVariant dma_cost_model,  ///< dma from outside, as pointer, non owning
             bool profile = false,                      ///< enable/disable profiling (DPU?), LEGACY
             const unsigned int cache_size = 16384,     ///< the size of the dynamic cache for DPU model
             const unsigned int batch_size = 1,         ///< model batch size for DPU
-            const char* dpu_cache_data = nullptr,      /// < the content of the preloaded cache file for DPU model
+            const char* dpu_cache_data = nullptr,      ///< the content of the preloaded cache file for DPU model
             size_t dpu_cache_data_length = 0,          ///< the size of the dpu_cache_data buffer
             const char* shave_cache_data = nullptr,    ///< the content of the preloaded cache file for SHAVE
-            size_t shave_cache_data_length = 0         /// < the size of the shave_cache_data buffer
+            size_t shave_cache_data_length = 0         ///< the size of the shave_cache_data buffer
             )
             : ptr_internal_dpu_cost_provider{std::make_shared<VPUCostModel>(
                       device, model_data, model_data_length, copy_model_data, profile, cache_size, batch_size,
@@ -238,6 +243,9 @@ public:
      * @param profile enable/disable profiling
      * @param cache_size the size of the LRUCache
      * @param batch_size model batch size
+     * @param dpu_cache_filename the name of the preloaded cache file for the DPU model
+     * @param shave_cache_filename the name of the preloaded cache file for the SHAVE model
+     * @param tryToLoadPairedCache see L1 DPU constructor details for this
      */
     explicit VPULayerCostModel(
             VPUDevice device,                              ///< target device for the internal L1 model
@@ -245,8 +253,8 @@ public:
             bool profile = false,                          ///< enable/disable profiling (DPU?), LEGACY
             const unsigned int cache_size = 16384,         ///< the size of the dynamic cache for DPU model
             const unsigned int batch_size = 1,             ///< model batch size for DPU
-            const std::string& dpu_cache_filename = "",    /// < the name of the preloaded cache file for DPU model
-            const std::string& shave_cache_filename = "",  /// < the name of the preloaded cache file for SHAVE
+            const std::string& dpu_cache_filename = "",    ///< the name of the preloaded cache file for DPU model
+            const std::string& shave_cache_filename = "",  ///< the name of the preloaded cache file for SHAVE
             bool tryToLoadPairedCache = false              ///< see L1 DPU constructor details for this
             )
             : ptr_internal_dpu_cost_provider{
@@ -266,19 +274,21 @@ public:
      * @param profile enable/disable profiling
      * @param cache_size the size of the LRUCache
      * @param batch_size model batch size
+     * @param dpu_cache_data the content of the preloaded cache file for the DPU model
+     * @param shave_cache_data_length the size of the shave_cache_data buffer
      */
     explicit VPULayerCostModel(
             VPUDevice device,                        ///< target device for the internal L1 model
-            const char* model_data,                  ///> a buffer containing a .vpunn model
+            const char* model_data,                  ///< a buffer containing a .vpunn model
             size_t model_data_length,                ///< the size of the model_data buffer
-            bool copy_model_data,                    ///> enable/disable the memcopy of the buffer
+            bool copy_model_data,                    ///< enable/disable the memcopy of the buffer
             bool profile = false,                    ///< enable/disable profiling (DPU?), LEGACY
             const unsigned int cache_size = 16384,   ///< the size of the dynamic cache for DPU model
             const unsigned int batch_size = 1,       ///< model batch size for DPU
-            const char* dpu_cache_data = nullptr,    /// < the content of the preloaded cache file for DPU model
+            const char* dpu_cache_data = nullptr,    ///< the content of the preloaded cache file for DPU model
             size_t dpu_cache_data_length = 0,        ///< the size of the dpu_cache_data buffer
             const char* shave_cache_data = nullptr,  ///< the content of the preloaded cache file for SHAVE
-            size_t shave_cache_data_length = 0       /// < the size of the shave_cache_data buffer
+            size_t shave_cache_data_length = 0       ///< the size of the shave_cache_data buffer
             )
             : ptr_internal_dpu_cost_provider{std::make_shared<VPUCostModel>(
                       device, model_data, model_data_length, copy_model_data, profile, cache_size, batch_size,
@@ -527,6 +537,7 @@ protected:
      * It splits on tiles(between tiles, using the strategy), then, for each tile , makes the intra-tile split on
      * workloads and choses the best one
      *
+     * @param dpu_cost_provider the DPU cost model used to estimate the workload cycles
      * @param layer the DPULayer
      * @param strategy the inter-tile tiling strategy to use
      * @param nDPU the number of DPU (for each tile)
